@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0B1220" />
+<title>Calculadora Carbapenémicos · Reusconsulting</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --bg: #0B1220;
+    --bg-soft: #111A2E;
+    --panel: #15203A;
+    --panel-hi: #1B2848;
+    --border: rgba(148, 173, 220, 0.14);
+    --border-hi: rgba(148, 173, 220, 0.28);
+    --text: #E8EEFC;
+    --text-dim: #9AA8C7;
+    --text-mute: #6B7A9C;
+    --accent: #7FE3C4;
+    --accent-deep: #1E8A6B;
+    --warn: #F2C879;
+    --danger: #F38B8B;
+    --blue: #7AB7FF;
+
+    --green-bg: rgba(127,227,196,0.10);
+    --green-border: rgba(127,227,196,0.45);
+    --green-fg: #7FE3C4;
+    --green-chip: #0F3A2D;
+    --yellow-bg: rgba(242,200,121,0.10);
+    --yellow-border: rgba(242,200,121,0.45);
+    --yellow-fg: #F2C879;
+    --yellow-chip: #3A2C0F;
+    --red-bg: rgba(243,139,139,0.12);
+    --red-border: rgba(243,139,139,0.50);
+    --red-fg: #F38B8B;
+    --red-chip: #3A1414;
+    --blue-bg: rgba(122,183,255,0.10);
+    --blue-border: rgba(122,183,255,0.45);
+    --blue-fg: #7AB7FF;
+    --blue-chip: #13294D;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(circle at 0% 0%, rgba(127,227,196,0.08), transparent 40%),
+      radial-gradient(circle at 100% 100%, rgba(122,183,255,0.06), transparent 50%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Inter Tight', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 80px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  .grain {
+    position: fixed; inset: 0; pointer-events: none;
+    opacity: 0.025; mix-blend-mode: overlay; z-index: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .container {
+    max-width: 520px; margin: 0 auto;
+    padding: 20px 16px 0; position: relative; z-index: 1;
+  }
+
+  /* HEADER */
+  header { margin-bottom: 18px; }
+  .head-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 20px -6px rgba(127,227,196,0.4);
+  }
+  .brand-logo svg { width: 18px; height: 18px; color: var(--bg); }
+  .kicker {
+    font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--text-mute); font-family: 'JetBrains Mono', monospace; font-weight: 700;
+  }
+  .sub-kicker {
+    font-size: 11px; color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em;
+  }
+  .reset-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .reset-btn:active { background: rgba(255,255,255,0.08); }
+  .reset-btn svg { width: 15px; height: 15px; }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 144;
+    font-size: 32px; font-weight: 600;
+    line-height: 1.05; letter-spacing: -0.035em;
+    margin: 0 0 6px 0; color: var(--text);
+  }
+  h1 em {
+    font-style: italic; font-weight: 800; color: var(--accent);
+  }
+  header p {
+    margin: 0; color: var(--text-dim);
+    font-size: 13.5px; line-height: 1.5; max-width: 460px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 6px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 14px; padding: 5px;
+    margin-bottom: 16px;
+    position: sticky; top: 8px; z-index: 20;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .tab {
+    flex: 1; background: transparent;
+    border: 1px solid transparent; border-radius: 12px;
+    padding: 9px 6px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: all 180ms ease;
+    -webkit-tap-highlight-color: transparent; min-width: 0;
+  }
+  .tab.active {
+    background: var(--panel-hi); border-color: var(--border-hi);
+  }
+  .tab-top { display: flex; align-items: center; gap: 5px; }
+  .tab-top svg { width: 14px; height: 14px; color: var(--text-mute); }
+  .tab.active .tab-top svg { color: var(--accent); }
+  .tab-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--text-mute);
+    font-weight: 700; letter-spacing: 0.08em;
+  }
+  .tab.active .tab-code { color: var(--accent); }
+  .tab-label {
+    font-size: 11px; color: var(--text-dim); font-weight: 500;
+    text-align: center; line-height: 1.2;
+  }
+  .tab.active .tab-label { color: var(--text); font-weight: 600; }
+
+  /* SECTION */
+  .section-title-block { margin-bottom: 14px; }
+  .section-kicker-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .section-icon {
+    display: inline-flex; width: 30px; height: 30px;
+    border-radius: 8px; align-items: center; justify-content: center;
+    background: rgba(127,227,196,0.10);
+    border: 1px solid rgba(127,227,196,0.30);
+  }
+  .section-icon svg { width: 16px; height: 16px; color: var(--accent); }
+  .section-kicker {
+    font-size: 10.5px; letter-spacing: 0.20em; text-transform: uppercase;
+    font-weight: 700; color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    font-variation-settings: "opsz" 96;
+    font-weight: 600; color: var(--text);
+    margin: 0 0 4px 0; letter-spacing: -0.02em; line-height: 1.15;
+  }
+  .section-sub {
+    margin: 0; color: var(--text-dim);
+    font-size: 13.5px; line-height: 1.5;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+    position: relative; overflow: hidden;
+  }
+  .card.accent {
+    background: linear-gradient(180deg, var(--panel-hi), var(--panel));
+  }
+  .subhead {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 6px; margin-bottom: 12px;
+  }
+  .subhead .line { height: 1px; background: var(--border); }
+  .subhead .line.short { flex: 0 0 18px; background: var(--border-hi); }
+  .subhead .line.long { flex: 1; }
+  .subhead-text {
+    font-size: 10.5px; letter-spacing: 0.20em; text-transform: uppercase;
+    font-weight: 700; color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* TOGGLE */
+  .toggle {
+    width: 100%;
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 13px;
+    background: rgba(255,255,255,0.015);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: left; cursor: pointer;
+    transition: all 180ms ease;
+    -webkit-tap-highlight-color: transparent;
+    color: var(--text);
+    font-family: 'Inter Tight', sans-serif;
+  }
+  .toggle.checked {
+    background: rgba(127,227,196,0.06);
+    border-color: rgba(127,227,196,0.35);
+  }
+  .toggle .checkbox {
+    flex: 0 0 auto;
+    width: 22px; height: 22px; border-radius: 7px;
+    margin-top: 1px;
+    border: 1.5px solid var(--border-hi);
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 180ms ease;
+  }
+  .toggle.checked .checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .toggle .checkbox svg {
+    width: 14px; height: 14px; color: var(--bg);
+    opacity: 0; transition: opacity 160ms ease;
+    stroke-width: 3;
+  }
+  .toggle.checked .checkbox svg { opacity: 1; }
+  .toggle .body { flex: 1; min-width: 0; }
+  .toggle .body .title {
+    display: block; font-size: 14px; line-height: 1.35;
+    color: var(--text); font-weight: 500;
+  }
+  .toggle .body .sub {
+    display: block; margin-top: 3px;
+    font-size: 12px; color: var(--text-mute);
+  }
+  .toggle .points {
+    flex: 0 0 auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+    padding: 3px 8px; border-radius: 6px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border);
+    color: var(--text-mute);
+    white-space: nowrap;
+  }
+  .toggle.checked .points {
+    color: var(--accent);
+    background: rgba(127,227,196,0.10);
+    border-color: rgba(127,227,196,0.30);
+  }
+
+  /* INPUTS */
+  .field { display: block; }
+  .field-label {
+    display: block; font-size: 11px;
+    letter-spacing: 0.10em; text-transform: uppercase;
+    color: var(--text-mute); margin-bottom: 5px;
+    font-family: 'JetBrains Mono', monospace; font-weight: 600;
+  }
+  .field-wrap {
+    display: flex; align-items: center;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  .field-wrap input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); padding: 11px 12px; font-size: 16px;
+    font-family: 'JetBrains Mono', monospace; font-weight: 500;
+    min-width: 0; width: 100%;
+  }
+  .field-unit {
+    padding: 0 12px; font-size: 11px; color: var(--text-mute);
+    font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em;
+    border-left: 1px solid var(--border);
+    align-self: stretch; display: flex; align-items: center;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-stack { display: grid; gap: 10px; }
+  .grid-toggles { display: grid; gap: 8px; }
+
+  /* SEGMENT (A / CVPU) */
+  .segment {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 4px;
+  }
+  .segment button {
+    background: transparent; color: var(--text-dim);
+    border: none; border-radius: 7px;
+    padding: 8px 4px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 160ms;
+    font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em;
+  }
+  .segment button.active {
+    background: var(--accent); color: var(--bg);
+  }
+
+  /* INFO BANNER */
+  .info-blue {
+    background: var(--blue-bg);
+    border: 1px dashed var(--blue-border);
+    border-radius: 16px; padding: 18px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .info-blue svg {
+    width: 20px; height: 20px; color: var(--blue-fg);
+    flex: 0 0 auto; margin-top: 2px;
+  }
+  .info-blue-label {
+    font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+    font-weight: 700; color: var(--blue-fg);
+    font-family: 'JetBrains Mono', monospace; margin-bottom: 4px;
+  }
+  .info-blue-text { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .info-red {
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    border-radius: 12px; padding: 13px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .info-red svg { width: 18px; height: 18px; color: var(--red-fg); flex: 0 0 auto; }
+  .info-red-label {
+    font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+    font-weight: 700; color: var(--red-fg);
+    font-family: 'JetBrains Mono', monospace; margin-bottom: 2px;
+  }
+  .info-red-text { font-size: 13px; color: var(--text); }
+
+  .filter-warn {
+    font-size: 12px; color: var(--text-mute);
+    margin-bottom: 12px; padding: 8px 10px;
+    background: rgba(122,183,255,0.06);
+    border: 1px dashed rgba(122,183,255,0.30);
+    border-radius: 10px;
+  }
+
+  /* NEWS2 TOTAL */
+  .news-total {
+    margin-top: 14px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 13px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .news-total-label {
+    font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--text-mute);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700; margin-bottom: 3px;
+  }
+  .news-total-value {
+    font-family: 'Fraunces', serif;
+    font-size: 32px; font-weight: 700;
+    line-height: 1; letter-spacing: -0.03em;
+    color: var(--text-mute);
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px; border-radius: 999px;
+    font-size: 10.5px; letter-spacing: 0.10em;
+    text-transform: uppercase; font-weight: 600;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-mute);
+  }
+
+  /* SEMAFORO */
+  .semaforo {
+    border-radius: 16px; padding: 16px;
+    position: relative; overflow: hidden;
+  }
+  .semaforo.green  { background: var(--green-bg);  border: 1px solid var(--green-border); }
+  .semaforo.yellow { background: var(--yellow-bg); border: 1px solid var(--yellow-border); }
+  .semaforo.red    { background: var(--red-bg);    border: 1px solid var(--red-border); }
+  .semaforo.blue   { background: var(--blue-bg);   border: 1px solid var(--blue-border); }
+
+  .semaforo .halo {
+    position: absolute; inset: -1px; pointer-events: none;
+  }
+  .semaforo.green  .halo { background: radial-gradient(circle at 0% 0%, rgba(127,227,196,0.13), transparent 60%); }
+  .semaforo.yellow .halo { background: radial-gradient(circle at 0% 0%, rgba(242,200,121,0.13), transparent 60%); }
+  .semaforo.red    .halo { background: radial-gradient(circle at 0% 0%, rgba(243,139,139,0.13), transparent 60%); }
+
+  .semaforo-inner { position: relative; }
+  .semaforo-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 10px; margin-bottom: 4px;
+  }
+  .semaforo-label {
+    font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .semaforo.green  .semaforo-label,
+  .semaforo.green  .semaforo-state,
+  .semaforo.green  .semaforo-score { color: var(--green-fg); }
+  .semaforo.yellow .semaforo-label,
+  .semaforo.yellow .semaforo-state,
+  .semaforo.yellow .semaforo-score { color: var(--yellow-fg); }
+  .semaforo.red    .semaforo-label,
+  .semaforo.red    .semaforo-state,
+  .semaforo.red    .semaforo-score { color: var(--red-fg); }
+
+  .semaforo-state {
+    font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .semaforo.green  .semaforo-state { background: var(--green-chip);  border: 1px solid var(--green-border); }
+  .semaforo.yellow .semaforo-state { background: var(--yellow-chip); border: 1px solid var(--yellow-border); }
+  .semaforo.red    .semaforo-state { background: var(--red-chip);    border: 1px solid var(--red-border); }
+
+  .semaforo-score-row {
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .semaforo-score {
+    font-family: 'Fraunces', serif;
+    font-size: 56px; font-weight: 800;
+    font-variation-settings: "opsz" 144;
+    line-height: 1; letter-spacing: -0.04em;
+  }
+  .semaforo-max {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-mute); font-size: 13px; font-weight: 500;
+  }
+  .semaforo-bar-wrap {
+    margin-top: 14px; position: relative;
+  }
+  .semaforo-bar {
+    display: grid; height: 6px; border-radius: 4px;
+    overflow: hidden; background: rgba(255,255,255,0.05);
+  }
+  .semaforo-bar-g { background: rgba(127,227,196,0.45); }
+  .semaforo-bar-y { background: rgba(242,200,121,0.45); }
+  .semaforo-bar-r { background: rgba(243,139,139,0.55); }
+  .semaforo-dot {
+    position: absolute; top: -4px;
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid var(--bg);
+    transition: left 280ms cubic-bezier(0.4,0,0.2,1);
+  }
+  .semaforo.green  .semaforo-dot { background: var(--green-fg);  box-shadow: 0 0 0 2px rgba(127,227,196,0.33); }
+  .semaforo.yellow .semaforo-dot { background: var(--yellow-fg); box-shadow: 0 0 0 2px rgba(242,200,121,0.33); }
+  .semaforo.red    .semaforo-dot { background: var(--red-fg);    box-shadow: 0 0 0 2px rgba(243,139,139,0.33); }
+
+  .reco {
+    margin-top: 14px; margin-bottom: 0;
+    font-size: 13.5px; color: var(--text-dim); line-height: 1.55;
+  }
+
+  /* RESUMEN */
+  .resumen-row {
+    width: 100%; background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; cursor: pointer; text-align: left;
+    -webkit-tap-highlight-color: transparent;
+    color: var(--text);
+    font-family: 'Inter Tight', sans-serif;
+  }
+  .resumen-row.active {
+    background: rgba(255,255,255,0.04);
+    border-color: var(--border-hi);
+  }
+  .resumen-left {
+    display: flex; align-items: center; gap: 10px; min-width: 0;
+  }
+  .resumen-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto;
+  }
+  .resumen-dot.green  { background: var(--green-fg);  box-shadow: 0 0 10px rgba(127,227,196,0.53); }
+  .resumen-dot.yellow { background: var(--yellow-fg); box-shadow: 0 0 10px rgba(242,200,121,0.53); }
+  .resumen-dot.red    { background: var(--red-fg);    box-shadow: 0 0 10px rgba(243,139,139,0.53); }
+  .resumen-dot.blue   { background: var(--blue-fg);   box-shadow: 0 0 10px rgba(122,183,255,0.53); }
+  .resumen-name {
+    font-size: 13px; font-weight: 600;
+  }
+  .resumen-extra {
+    font-size: 10px; color: var(--blue-fg);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 2px 6px; border-radius: 5px;
+    background: var(--blue-chip); border: 1px solid var(--blue-border);
+  }
+  .resumen-right { display: flex; align-items: center; gap: 8px; }
+  .resumen-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 700;
+  }
+  .resumen-score.green  { color: var(--green-fg); }
+  .resumen-score.yellow { color: var(--yellow-fg); }
+  .resumen-score.red    { color: var(--red-fg); }
+  .resumen-score.blue   { color: var(--blue-fg); }
+  .resumen-right svg { width: 14px; height: 14px; color: var(--text-mute); }
+
+  /* FOOTER */
+  footer {
+    margin-top: 8px; padding: 14px 4px 0;
+    border-top: 1px solid var(--border);
+    color: var(--text-mute); font-size: 11.5px;
+    line-height: 1.55; text-align: center;
+  }
+  footer .mono {
+    font-family: 'JetBrains Mono', monospace; letter-spacing: 0.10em;
+  }
+
+  .hidden { display: none !important; }
+
+  /* No outline ugly on mobile */
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid rgba(127,227,196,0.5);
+    outline-offset: 1px;
+  }
+
+  /* Hide number input arrows */
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none; margin: 0;
+  }
+  input[type=number] { -moz-appearance: textfield; }
+</style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="container">
+    <!-- HEADER -->
+    <header>
+      <div class="head-row">
+        <div class="brand">
+          <div class="brand-logo">
+            <!-- stethoscope -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 2v2"/><path d="M5 2v2"/>
+              <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/>
+              <path d="M8 15a6 6 0 0 0 12 0v-3"/>
+              <circle cx="20" cy="10" r="2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="kicker">Creado por · Reusconsulting</div>
+            <div class="sub-kicker">v1.0 · apoyo clínico</div>
+          </div>
+        </div>
+        <button class="reset-btn" id="resetBtn" aria-label="Reiniciar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/>
+            <path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>
+          </svg>
+        </button>
+      </div>
+      <h1>Calculadora interactiva para uso de <em>carbapenémicos</em></h1>
+      <p>Herramienta clínica · 3 módulos para estratificar sepsis, riesgo de Pseudomonas y SARM.</p>
+    </header>
+
+    <!-- TABS -->
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="1" role="tab">
+        <span class="tab-top">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+          </svg>
+          <span class="tab-code">M1</span>
+        </span>
+        <span class="tab-label">Sepsis · Carba</span>
+      </button>
+      <button class="tab" data-tab="2" role="tab">
+        <span class="tab-top">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
+            <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
+            <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+          </svg>
+          <span class="tab-code">M2</span>
+        </span>
+        <span class="tab-label">Pseudomonas</span>
+      </button>
+      <button class="tab" data-tab="3" role="tab">
+        <span class="tab-top">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0Z"/>
+          </svg>
+          <span class="tab-code">M3</span>
+        </span>
+        <span class="tab-label">SARM</span>
+      </button>
+    </div>
+
+    <!-- ===================== MÓDULO 1 ===================== -->
+    <section id="mod1">
+      <div class="section-title-block">
+        <div class="section-kicker-row">
+          <span class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+          </span>
+          <span class="section-kicker">Módulo 01</span>
+        </div>
+        <h2 class="section-title">Sepsis y riesgo para iniciar carbapenémico</h2>
+        <p class="section-sub">Filtros secuenciales: choque séptico (Sepsis-3) → NEWS2 → factores de riesgo.</p>
+      </div>
+
+      <!-- Filtro 1 -->
+      <div class="card">
+        <div class="subhead">
+          <span class="line short"></span>
+          <span class="subhead-text">A · Filtro 1 · Choque séptico</span>
+          <span class="line long"></span>
+        </div>
+        <div class="grid-stack">
+          <button class="toggle" data-toggle="vasoPAM" type="button">
+            <span class="checkbox">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="body">
+              <span class="title">Requiere vasoactivos para mantener PAM &gt; 65 mmHg</span>
+            </span>
+            <span class="points">+✓</span>
+          </button>
+
+          <label class="field">
+            <span class="field-label">Lactato</span>
+            <span class="field-wrap">
+              <input type="number" inputmode="decimal" id="lactato" placeholder="ej. 2.4" step="any" />
+              <span class="field-unit">mmol/L</span>
+            </span>
+          </label>
+        </div>
+
+        <div id="choqueResult" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- Filtro 2 NEWS2 -->
+      <div class="card">
+        <div class="subhead">
+          <span class="line short"></span>
+          <span class="subhead-text">B · Filtro 2 · NEWS2</span>
+          <span class="line long"></span>
+        </div>
+
+        <div class="grid-2">
+          <label class="field"><span class="field-label">FR</span><span class="field-wrap"><input type="number" inputmode="decimal" id="fr" placeholder="—" /><span class="field-unit">rpm</span></span></label>
+          <label class="field"><span class="field-label">SpO₂</span><span class="field-wrap"><input type="number" inputmode="decimal" id="spo2" placeholder="—" /><span class="field-unit">%</span></span></label>
+          <label class="field"><span class="field-label">Temp</span><span class="field-wrap"><input type="number" inputmode="decimal" step="0.1" id="temp" placeholder="—" /><span class="field-unit">°C</span></span></label>
+          <label class="field"><span class="field-label">PAS</span><span class="field-wrap"><input type="number" inputmode="decimal" id="pas" placeholder="—" /><span class="field-unit">mmHg</span></span></label>
+          <label class="field"><span class="field-label">FC</span><span class="field-wrap"><input type="number" inputmode="decimal" id="fc" placeholder="—" /><span class="field-unit">lpm</span></span></label>
+          <div>
+            <span class="field-label">Conciencia</span>
+            <div class="segment" id="acvpuSeg">
+              <button type="button" data-acvpu="A">Alerta</button>
+              <button type="button" data-acvpu="CVPU">C/V/P/U</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-toggles" style="margin-top:12px;">
+          <button class="toggle" data-toggle="onO2" type="button">
+            <span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="body"><span class="title">¿Recibe oxígeno suplementario?</span></span>
+            <span class="points">+2</span>
+          </button>
+          <button class="toggle" data-toggle="scaleHyper" type="button">
+            <span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="body">
+              <span class="title">Usar escala 2 (paciente hipercápnico/EPOC)</span>
+              <span class="sub">Por defecto se usa escala 1.</span>
+            </span>
+            <span class="points">—</span>
+          </button>
+        </div>
+
+        <div class="news-total">
+          <div>
+            <div class="news-total-label">NEWS2 total</div>
+            <div class="news-total-value" id="newsTotalValue">0</div>
+          </div>
+          <span class="pill" id="newsPill">Datos incompletos</span>
+        </div>
+      </div>
+
+      <!-- Factores carba -->
+      <div class="card accent">
+        <div class="subhead">
+          <span class="line short"></span>
+          <span class="subhead-text">C · Factores de riesgo para carbapenémico</span>
+          <span class="line long"></span>
+        </div>
+        <div class="filter-warn" id="carbaWarn">ⓘ Se interpreta solo si el filtro de choque séptico se cumple. Puedes marcar igualmente para ver el cálculo.</div>
+        <div class="grid-toggles">
+          <button class="toggle" data-toggle="c1" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Hospitalización previa en los últimos 3 meses por más de 7 días</span></span><span class="points">+2</span></button>
+          <button class="toggle" data-toggle="c2" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Uso previo de antibióticos (cefalosporinas o ciprofloxacino) en los últimos 3 meses</span></span><span class="points">+2</span></button>
+          <button class="toggle" data-toggle="c3" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Ingreso a UCI y estancia por más de 7 días</span></span><span class="points">+1</span></button>
+          <button class="toggle" data-toggle="c4" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Procedimientos invasivos recientes</span></span><span class="points">+1</span></button>
+          <button class="toggle" data-toggle="c5" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Diabetes mellitus con compromiso orgánico</span></span><span class="points">+1</span></button>
+          <button class="toggle" data-toggle="c6" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Insuficiencia renal crónica terminal</span></span><span class="points">+1</span></button>
+          <button class="toggle" data-toggle="c7" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Edad mayor de 60 años</span></span><span class="points">+1</span></button>
+        </div>
+      </div>
+
+      <!-- Resultado carba -->
+      <div class="card">
+        <div class="subhead">
+          <span class="line short"></span>
+          <span class="subhead-text">Resultado · Score carbapenémico</span>
+          <span class="line long"></span>
+        </div>
+        <div id="carbaResult"></div>
+      </div>
+    </section>
+
+    <!-- ===================== MÓDULO 2 ===================== -->
+    <section id="mod2" class="hidden">
+      <div class="section-title-block">
+        <div class="section-kicker-row">
+          <span class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
+              <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
+              <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+            </svg>
+          </span>
+          <span class="section-kicker">Módulo 02</span>
+        </div>
+        <h2 class="section-title">Riesgo de Pseudomonas aeruginosa</h2>
+        <p class="section-sub">Identifica factores que sugieren cobertura empírica antipseudomonas.</p>
+      </div>
+
+      <div class="card">
+        <div class="grid-toggles">
+          <button class="toggle" data-toggle="p1" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Hospitalización prolongada &gt; 7 días</span></span><span class="points">+2</span></button>
+          <button class="toggle" data-toggle="p2" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Ingreso a UCI &gt; 5 días</span></span><span class="points">+2</span></button>
+          <button class="toggle" data-toggle="p3" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Ventilación mecánica &gt; 48 horas</span></span><span class="points">+2</span></button>
+          <button class="toggle" data-toggle="p4" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Uso previo de antibióticos de amplio espectro</span></span><span class="points">+2</span></button>
+          <button class="toggle" data-toggle="p5" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Uso previo de carbapenémicos</span></span><span class="points">+2</span></button>
+          <button class="toggle" data-toggle="p6" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">EPOC GOLD D</span></span><span class="points">+1</span></button>
+          <button class="toggle" data-toggle="p7" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Fibrosis quística</span></span><span class="points">+1</span></button>
+          <button class="toggle" data-toggle="p8" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Bronquiectasias</span></span><span class="points">+1</span></button>
+          <button class="toggle" data-toggle="p9" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Quimioterapia o corticoides &gt; 20 mg/día por más de 7 días</span></span><span class="points">+1</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="subhead">
+          <span class="line short"></span>
+          <span class="subhead-text">Resultado · Score Pseudomonas</span>
+          <span class="line long"></span>
+        </div>
+        <div id="pseudoResult"></div>
+      </div>
+    </section>
+
+    <!-- ===================== MÓDULO 3 ===================== -->
+    <section id="mod3" class="hidden">
+      <div class="section-title-block">
+        <div class="section-kicker-row">
+          <span class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0Z"/>
+            </svg>
+          </span>
+          <span class="section-kicker">Módulo 03</span>
+        </div>
+        <h2 class="section-title">Riesgo de SARM (S. aureus meticilino-resistente)</h2>
+        <p class="section-sub">Estratificación para añadir cobertura empírica anti-SARM.</p>
+      </div>
+
+      <div class="card">
+        <div class="grid-toggles">
+          <button class="toggle" data-toggle="s1" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Enfermedad renal crónica terminal</span></span><span class="points">+1</span></button>
+          <button class="toggle" data-toggle="s2" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Infección por influenza o SARS-CoV-2</span></span><span class="points">+2</span></button>
+          <button class="toggle" data-toggle="s3" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Lesiones cutáneas o heridas</span></span><span class="points">+1</span></button>
+          <button class="toggle" data-toggle="s4" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Infección por Staphylococcus aureus en meses previos</span></span><span class="points">+1</span></button>
+          <button class="toggle" data-toggle="s5" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Colonización nasal por SARM</span></span><span class="points">+1</span></button>
+          <button class="toggle" data-toggle="s6" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Lesiones cutáneas o heridas con presencia de abscesos</span></span><span class="points">+1</span></button>
+          <button class="toggle" data-toggle="s7" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Exposición animal: ganadería o cerdos</span></span><span class="points">+2</span></button>
+          <button class="toggle" data-toggle="s8" type="button"><span class="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="body"><span class="title">Uso de drogas intravenosas</span></span><span class="points">+1</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="subhead">
+          <span class="line short"></span>
+          <span class="subhead-text">Resultado · Score SARM</span>
+          <span class="line long"></span>
+        </div>
+        <div id="sarmResult"></div>
+      </div>
+    </section>
+
+    <!-- ===================== RESUMEN GLOBAL ===================== -->
+    <div class="card">
+      <div class="subhead">
+        <span class="line short"></span>
+        <span class="subhead-text">Resumen global</span>
+        <span class="line long"></span>
+      </div>
+      <div class="grid-toggles">
+        <button class="resumen-row" data-jump="1" id="resCarba">
+          <span class="resumen-left">
+            <span class="resumen-dot blue"></span>
+            <span class="resumen-name">Sepsis · Carba</span>
+            <span class="resumen-extra hidden" id="resCarbaExtra">Filtro pendiente</span>
+          </span>
+          <span class="resumen-right">
+            <span class="resumen-score blue" id="resCarbaScore">0/9</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </button>
+        <button class="resumen-row" data-jump="2" id="resPseudo">
+          <span class="resumen-left">
+            <span class="resumen-dot green"></span>
+            <span class="resumen-name">Pseudomonas</span>
+          </span>
+          <span class="resumen-right">
+            <span class="resumen-score green" id="resPseudoScore">0/14</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </button>
+        <button class="resumen-row" data-jump="3" id="resSarm">
+          <span class="resumen-left">
+            <span class="resumen-dot green"></span>
+            <span class="resumen-name">SARM</span>
+          </span>
+          <span class="resumen-right">
+            <span class="resumen-score green" id="resSarmScore">0/10</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <footer>
+      Herramienta de apoyo clínico. No sustituye el juicio médico ni guías locales.<br>
+      <span class="mono">© Reusconsulting · v1.0</span>
+    </footer>
+  </div>
+
+<script>
+  // ---------- ESTADO ----------
+  const state = {
+    vasoPAM: false,
+    lactato: "",
+    fr: "", spo2: "", onO2: false, scaleHyper: false,
+    temp: "", pas: "", fc: "", acvpu: "",
+    c1:false,c2:false,c3:false,c4:false,c5:false,c6:false,c7:false,
+    p1:false,p2:false,p3:false,p4:false,p5:false,p6:false,p7:false,p8:false,p9:false,
+    s1:false,s2:false,s3:false,s4:false,s5:false,s6:false,s7:false,s8:false,
+    tab: 1,
+  };
+
+  // ---------- NEWS2 SCORERS ----------
+  function scoreFR(v){ if(v===""||v==null) return null; const n=+v;
+    if(n<=8) return 3; if(n<=11) return 1; if(n<=20) return 0; if(n<=24) return 2; return 3; }
+  function scoreSpO2Scale1(v){ if(v===""||v==null) return null; const n=+v;
+    if(n<=91) return 3; if(n<=93) return 2; if(n<=95) return 1; return 0; }
+  function scoreSpO2Scale2(v,onO2){ if(v===""||v==null) return null; const n=+v;
+    if(n<=83) return 3; if(n<=85) return 2; if(n<=87) return 1; if(n<=92) return 0;
+    if(!onO2) return 0;
+    if(n<=94) return 1; if(n<=96) return 2; return 3; }
+  function scoreO2(onO2){ return onO2?2:0; }
+  function scoreTemp(v){ if(v===""||v==null) return null; const n=+v;
+    if(n<=35) return 3; if(n<=36) return 1; if(n<=38) return 0; if(n<=39) return 1; return 2; }
+  function scorePAS(v){ if(v===""||v==null) return null; const n=+v;
+    if(n<=90) return 3; if(n<=100) return 2; if(n<=110) return 1; if(n<=219) return 0; return 3; }
+  function scoreFC(v){ if(v===""||v==null) return null; const n=+v;
+    if(n<=40) return 3; if(n<=50) return 1; if(n<=90) return 0; if(n<=110) return 1; if(n<=130) return 2; return 3; }
+  function scoreCons(level){ if(!level) return null; return level==="A" ? 0 : 3; }
+
+  // ---------- CLASIFICADORES ----------
+  function classifyCarba(s){ if(s>=6) return "red"; if(s>=3) return "yellow"; return "green"; }
+  function classifyPseudo(s){ if(s>=6) return "red"; if(s>=3) return "yellow"; return "green"; }
+  function classifySarm(s){ if(s>=4) return "red"; if(s>=2) return "yellow"; return "green"; }
+  function newsCategory(t){
+    if(t<=4) return {label:"Bajo", color:"var(--accent)"};
+    if(t<=6) return {label:"Medio", color:"var(--warn)"};
+    return {label:"Alto", color:"var(--danger)"};
+  }
+  const stateLabel = { green: "BAJO", yellow: "INTERMEDIO", red: "ALTO", blue: "PENDIENTE" };
+
+  // ---------- RECOMENDACIONES ----------
+  function recoCarba(s){
+    if(s==="red") return "Score alto: considerar inicio empírico de carbapenémico ante sospecha de gérmenes BLEE/MDR. Evaluar de-escalación con cultivos.";
+    if(s==="yellow") return "Riesgo intermedio: evaluar epidemiología local, foco infeccioso y antibiograma reciente antes de carbapenémico. Considerar piperacilina-tazobactam u otra alternativa.";
+    return "Riesgo bajo: priorizar antibióticos de menor espectro guiados por foco y guías locales. Reservar carbapenémico.";
+  }
+  function recoPseudo(s){
+    if(s==="red") return "Riesgo alto de Pseudomonas: incluir cobertura antipseudomonas en el esquema empírico (β-lactámico antipseudomonas).";
+    if(s==="yellow") return "Riesgo intermedio: valorar cobertura antipseudomonas según foco, severidad y epidemiología local.";
+    return "Riesgo bajo de Pseudomonas: no se requiere cobertura antipseudomonas dirigida de rutina.";
+  }
+  function recoSarm(s){
+    if(s==="red") return "Riesgo alto de SARM: agregar cobertura empírica anti-SARM (vancomicina o linezolid según foco).";
+    if(s==="yellow") return "Riesgo intermedio: evaluar foco (piel/partes blandas, neumonía) y considerar cobertura anti-SARM.";
+    return "Riesgo bajo de SARM: cobertura anti-SARM no rutinaria.";
+  }
+
+  // ---------- HELPERS DOM ----------
+  function $(sel, root=document){ return root.querySelector(sel); }
+  function $$(sel, root=document){ return Array.from(root.querySelectorAll(sel)); }
+
+  // Render semaforo HTML
+  function semaforoHTML({ stateName, score, max, label, thresholds }){
+    const pct = max>0 ? Math.min(100, (score/max)*100) : 0;
+    const gW = (thresholds.green/max)*100;
+    const yW = ((thresholds.yellow-thresholds.green)/max)*100;
+    const rW = 100 - gW - yW;
+    return `
+      <div class="semaforo ${stateName}">
+        <div class="halo"></div>
+        <div class="semaforo-inner">
+          <div class="semaforo-row">
+            <span class="semaforo-label">${label}</span>
+            <span class="semaforo-state">${stateLabel[stateName]}</span>
+          </div>
+          <div class="semaforo-score-row">
+            <span class="semaforo-score">${score}</span>
+            <span class="semaforo-max">/ ${max} pts</span>
+          </div>
+          <div class="semaforo-bar-wrap">
+            <div class="semaforo-bar" style="grid-template-columns: ${gW}% ${yW}% ${rW}%;">
+              <div class="semaforo-bar-g"></div>
+              <div class="semaforo-bar-y"></div>
+              <div class="semaforo-bar-r"></div>
+            </div>
+            <div class="semaforo-dot" style="left: calc(${pct}% - 7px);"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function pendingHTML(msg){
+    return `
+      <div class="info-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4"/><path d="M12 16h.01"/>
+        </svg>
+        <div>
+          <div class="info-blue-label">PENDIENTE</div>
+          <div class="info-blue-text">${msg}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- RENDER ----------
+  function render(){
+    // Toggles visuales
+    $$(".toggle").forEach(btn => {
+      const k = btn.dataset.toggle;
+      btn.classList.toggle("checked", !!state[k]);
+    });
+    // Inputs
+    $("#lactato").value = state.lactato;
+    $("#fr").value = state.fr;
+    $("#spo2").value = state.spo2;
+    $("#temp").value = state.temp;
+    $("#pas").value = state.pas;
+    $("#fc").value = state.fc;
+    // Segment ACVPU
+    $$("#acvpuSeg button").forEach(b => {
+      b.classList.toggle("active", state.acvpu === b.dataset.acvpu);
+    });
+
+    // Choque séptico
+    const lactNum = state.lactato === "" ? null : Number(state.lactato);
+    const choque = state.vasoPAM && lactNum != null && lactNum > 2;
+    if(choque){
+      $("#choqueResult").innerHTML = `
+        <div class="info-red">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+          </svg>
+          <div>
+            <div class="info-red-label">Choque séptico</div>
+            <div class="info-red-text">Cumple ambos criterios Sepsis-3 (vasoactivos + lactato &gt; 2 mmol/L).</div>
+          </div>
+        </div>
+      `;
+    } else {
+      $("#choqueResult").innerHTML = pendingHTML(
+        "No cumple ambos criterios de choque séptico. Continúa la evaluación clínica; los factores de carbapenémico solo se interpretan si hay choque séptico."
+      );
+    }
+
+    // NEWS2
+    const parts = [
+      scoreFR(state.fr),
+      state.scaleHyper ? scoreSpO2Scale2(state.spo2, state.onO2) : scoreSpO2Scale1(state.spo2),
+      state.spo2 === "" ? null : scoreO2(state.onO2),
+      scoreTemp(state.temp),
+      scorePAS(state.pas),
+      scoreFC(state.fc),
+      scoreCons(state.acvpu),
+    ];
+    const complete = parts.every(p => p !== null);
+    const newsTotal = parts.reduce((a,b)=>a+(b||0),0);
+    const cat = newsCategory(newsTotal);
+    $("#newsTotalValue").textContent = newsTotal;
+    $("#newsTotalValue").style.color = complete ? cat.color : "var(--text-mute)";
+    const pill = $("#newsPill");
+    if(complete){
+      pill.textContent = `Riesgo ${cat.label}`;
+      pill.style.color = cat.color;
+    } else {
+      pill.textContent = "Datos incompletos";
+      pill.style.color = "var(--text-mute)";
+    }
+
+    // Carba warn
+    $("#carbaWarn").classList.toggle("hidden", choque);
+
+    // Carba score
+    const carbaScore = (state.c1?2:0)+(state.c2?2:0)+(state.c3?1:0)+(state.c4?1:0)+(state.c5?1:0)+(state.c6?1:0)+(state.c7?1:0);
+    const carbaMax = 9;
+    if(choque){
+      const cs = classifyCarba(carbaScore);
+      $("#carbaResult").innerHTML = `
+        ${semaforoHTML({stateName:cs, score:carbaScore, max:carbaMax, label:"Score carbapenémico", thresholds:{green:3, yellow:6}})}
+        <p class="reco">${recoCarba(cs)}</p>
+      `;
+    } else {
+      $("#carbaResult").innerHTML = pendingHTML(
+        "Filtro inicial no cumplido: el score solo debe interpretarse si el paciente cumple criterios de choque séptico."
+      );
+    }
+
+    // Pseudo
+    const pseudoScore =
+      (state.p1?2:0)+(state.p2?2:0)+(state.p3?2:0)+(state.p4?2:0)+(state.p5?2:0)+
+      (state.p6?1:0)+(state.p7?1:0)+(state.p8?1:0)+(state.p9?1:0);
+    const pseudoMax = 14;
+    const ps = classifyPseudo(pseudoScore);
+    $("#pseudoResult").innerHTML = `
+      ${semaforoHTML({stateName:ps, score:pseudoScore, max:pseudoMax, label:"Score Pseudomonas", thresholds:{green:3, yellow:6}})}
+      <p class="reco">${recoPseudo(ps)}</p>
+    `;
+
+    // SARM
+    const sarmScore =
+      (state.s1?1:0)+(state.s2?2:0)+(state.s3?1:0)+(state.s4?1:0)+
+      (state.s5?1:0)+(state.s6?1:0)+(state.s7?2:0)+(state.s8?1:0);
+    const sarmMax = 10;
+    const ss = classifySarm(sarmScore);
+    $("#sarmResult").innerHTML = `
+      ${semaforoHTML({stateName:ss, score:sarmScore, max:sarmMax, label:"Score SARM", thresholds:{green:2, yellow:4}})}
+      <p class="reco">${recoSarm(ss)}</p>
+    `;
+
+    // Resumen
+    const carbaState = choque ? classifyCarba(carbaScore) : "blue";
+    setResumen("resCarba", carbaState, carbaScore, carbaMax, !choque);
+    setResumen("resPseudo", ps, pseudoScore, pseudoMax, false);
+    setResumen("resSarm", ss, sarmScore, sarmMax, false);
+  }
+
+  function setResumen(id, stateName, score, max, showExtra){
+    const row = $("#"+id);
+    const dot = row.querySelector(".resumen-dot");
+    dot.classList.remove("green","yellow","red","blue");
+    dot.classList.add(stateName);
+    const sc = $("#"+id+"Score");
+    sc.classList.remove("green","yellow","red","blue");
+    sc.classList.add(stateName);
+    sc.textContent = `${score}/${max}`;
+    if(id === "resCarba"){
+      $("#resCarbaExtra").classList.toggle("hidden", !showExtra);
+    }
+    row.classList.toggle("active", state.tab === Number(row.dataset.jump));
+  }
+
+  // ---------- TABS ----------
+  function setTab(n){
+    state.tab = n;
+    $$(".tab").forEach(t => t.classList.toggle("active", Number(t.dataset.tab) === n));
+    $("#mod1").classList.toggle("hidden", n !== 1);
+    $("#mod2").classList.toggle("hidden", n !== 2);
+    $("#mod3").classList.toggle("hidden", n !== 3);
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // ---------- EVENTOS ----------
+  $$(".toggle").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.toggle;
+      state[k] = !state[k];
+      render();
+    });
+  });
+  ["lactato","fr","spo2","temp","pas","fc"].forEach(id => {
+    $("#"+id).addEventListener("input", e => { state[id] = e.target.value; render(); });
+  });
+  $$("#acvpuSeg button").forEach(b => {
+    b.addEventListener("click", () => { state.acvpu = b.dataset.acvpu; render(); });
+  });
+  $$(".tab").forEach(t => {
+    t.addEventListener("click", () => setTab(Number(t.dataset.tab)));
+  });
+  $$(".resumen-row").forEach(r => {
+    r.addEventListener("click", () => setTab(Number(r.dataset.jump)));
+  });
+  $("#resetBtn").addEventListener("click", () => {
+    Object.keys(state).forEach(k => {
+      if(typeof state[k] === "boolean") state[k] = false;
+      else if(typeof state[k] === "string") state[k] = "";
+    });
+    state.tab = 1;
+    setTab(1);
+  });
+
+  // First render
+  render();
+</script>
+</body>
+</html>
